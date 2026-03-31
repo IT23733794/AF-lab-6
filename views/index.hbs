@@ -1,0 +1,137 @@
+<div class="page">
+
+  <!-- MAIN FEED -->
+  <main>
+    <div class="feed-title">
+      <span>📰</span> Latest Posts
+    </div>
+
+    {{#if posts.length}}
+      {{#each posts}}
+        <div class="card">
+          <div class="post-header">
+            <div class="post-avatar">{{this.authorInitial}}</div>
+            <div class="post-meta-wrap">
+              <div class="post-author">{{this.author}}</div>
+              <div class="post-date">{{this.createdAtFormatted}}</div>
+            </div>
+          </div>
+
+          <div class="post-title">{{this.title}}</div>
+          <p class="post-content">{{this.content}}</p>
+
+          {{#if this.image}}
+            <img class="post-image" src="{{this.image}}" alt="Post image">
+          {{/if}}
+
+          <div class="post-footer">
+            <a href="/edit-post/{{this.id}}"
+               class="btn btn-ghost btn-sm edit-btn hidden"
+               data-author="{{this.author}}">✎ Edit</a>
+            <button
+               class="btn btn-danger btn-sm delete-btn hidden"
+               data-id="{{this.id}}"
+               data-author="{{this.author}}"
+               onclick="deletePost({{this.id}}, '{{this.author}}')">✕ Delete</button>
+          </div>
+        </div>
+      {{/each}}
+
+      <div class="pagination">
+        {{#if hasPrev}}
+          <a href="/?page={{prevPage}}">← Prev</a>
+        {{else}}
+          <a class="disabled">← Prev</a>
+        {{/if}}
+
+        {{#each pages}}
+          <a href="/?page={{this.num}}" class="{{#if this.active}}active{{/if}}">{{this.num}}</a>
+        {{/each}}
+
+        {{#if hasNext}}
+          <a href="/?page={{nextPage}}">Next →</a>
+        {{else}}
+          <a class="disabled">Next →</a>
+        {{/if}}
+      </div>
+
+    {{else}}
+      <div class="card no-posts">
+        <div class="empty-icon">✦</div>
+        <p>No posts yet.</p>
+        <p style="margin-top:8px;"><a href="/create-post">Be the first to post!</a></p>
+      </div>
+    {{/if}}
+  </main>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-title">API Endpoints</div>
+      <span class="api-tag tag-post">POST /api/auth/register</span>
+      <span class="api-tag tag-post">POST /api/auth/login</span>
+      <span class="api-tag tag-get">GET /api/posts</span>
+      <span class="api-tag tag-get">GET /api/posts/:id</span>
+      <span class="api-tag tag-post">POST /api/posts</span>
+      <span class="api-tag tag-put">PUT /api/posts/:id</span>
+      <span class="api-tag tag-del">DELETE /api/posts/:id</span>
+    </div>
+
+    <div class="sidebar-card" id="sidebar-auth-info">
+      <div class="sidebar-title">Quick Start</div>
+      <p style="font-size:.83rem; color:var(--muted); line-height:1.6;">
+        Register an account, then log in to start creating and managing posts.
+      </p>
+      <div style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
+        <a href="/register" class="btn btn-primary" style="justify-content:center;">Create Account</a>
+        <a href="/login"    class="btn btn-ghost"   style="justify-content:center;">Sign In</a>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+  (function() {
+    const token    = localStorage.getItem('token');
+    const username = localStorage.getItem('username');
+    if (!token || !username) return;
+
+    // Show edit/delete only for post owner
+    document.querySelectorAll('.edit-btn').forEach(b => {
+      if (b.dataset.author === username) b.classList.remove('hidden');
+    });
+    document.querySelectorAll('.delete-btn').forEach(b => {
+      if (b.dataset.author === username) b.classList.remove('hidden');
+    });
+
+    // Swap sidebar quick-start for a "new post" prompt
+    const sidebar = document.getElementById('sidebar-auth-info');
+    if (sidebar) {
+      sidebar.innerHTML = `
+        <div class="sidebar-title">You're in!</div>
+        <p style="font-size:.83rem;color:var(--muted);line-height:1.6;">
+          Logged in as <strong style="color:var(--text);">${username}</strong>.
+          Share something with the community.
+        </p>
+        <div style="margin-top:14px;">
+          <a href="/create-post" class="btn btn-primary" style="justify-content:center;width:100%;">
+            ＋ Write a Post
+          </a>
+        </div>`;
+    }
+  })();
+
+  async function deletePost(id, author) {
+    const username = localStorage.getItem('username');
+    if (author !== username) { alert('You can only delete your own posts.'); return; }
+    if (!confirm('Delete this post?')) return;
+
+    const res = await fetch('/api/posts/' + id, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }
+    });
+    const data = await res.json();
+    res.ok ? window.location.reload() : alert(data.message || 'Failed to delete.');
+  }
+</script>

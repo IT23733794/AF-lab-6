@@ -1,0 +1,59 @@
+<div class="page centered" style="padding-top:48px;">
+  <div class="card" style="padding:36px 40px;">
+
+    <div style="text-align:center; margin-bottom:28px;">
+      <div style="width:52px;height:52px;background:linear-gradient(135deg,#635bff,#a78bfa);border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.4rem;margin:0 auto 16px;">✦</div>
+      <div class="form-card-title">Welcome back</div>
+      <div class="form-card-sub">Sign in to your SocialLab account</div>
+    </div>
+
+    <div id="msg"></div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Enter your username" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;">
+        Sign In
+      </button>
+    </form>
+
+    <hr class="divider">
+    <p style="text-align:center;font-size:0.86rem;color:var(--muted);">
+      No account yet?
+      <a href="/register" style="color:var(--primary);font-weight:700;text-decoration:none;">Register for free</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  document.getElementById('login-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const msg = document.getElementById('msg');
+    try {
+      const res  = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.setItem('token',    data.token);
+        localStorage.setItem('username', username);
+        msg.innerHTML = '<div class="alert alert-success">✓ Login successful! Redirecting...</div>';
+        setTimeout(() => window.location.href = '/', 700);
+      } else {
+        msg.innerHTML = '<div class="alert alert-error">⚠ ' + (data.message || 'Login failed.') + '</div>';
+      }
+    } catch {
+      msg.innerHTML = '<div class="alert alert-error">⚠ Network error.</div>';
+    }
+  });
+</script>

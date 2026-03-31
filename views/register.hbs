@@ -1,0 +1,57 @@
+<div class="page centered" style="padding-top:48px;">
+  <div class="card" style="padding:36px 40px;">
+
+    <div style="text-align:center; margin-bottom:28px;">
+      <div style="width:52px;height:52px;background:linear-gradient(135deg,#ff6b6b,#feca57);border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.4rem;margin:0 auto 16px;">✦</div>
+      <div class="form-card-title">Create account</div>
+      <div class="form-card-sub">Join SocialLab today - it's free</div>
+    </div>
+
+    <div id="msg"></div>
+
+    <form id="register-form">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Choose a username" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Choose a password" required autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;">
+        Create Account
+      </button>
+    </form>
+
+    <hr class="divider">
+    <p style="text-align:center;font-size:0.86rem;color:var(--muted);">
+      Already have an account?
+      <a href="/login" style="color:var(--primary);font-weight:700;text-decoration:none;">Sign In</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  document.getElementById('register-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const msg = document.getElementById('msg');
+    try {
+      const res  = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        msg.innerHTML = '<div class="alert alert-success">✓ Account created! Redirecting...</div>';
+        setTimeout(() => window.location.href = '/login', 900);
+      } else {
+        msg.innerHTML = '<div class="alert alert-error">⚠ ' + (data.message || 'Registration failed.') + '</div>';
+      }
+    } catch {
+      msg.innerHTML = '<div class="alert alert-error">⚠ Network error.</div>';
+    }
+  });
+</script>

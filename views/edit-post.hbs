@@ -1,0 +1,63 @@
+<div class="page centered" style="padding-top:36px;">
+  <div class="card" style="padding:34px 38px;">
+
+    <div class="form-card-title">Edit Post</div>
+    <div class="form-card-sub">Update your post content</div>
+
+    <div id="msg"></div>
+
+    <form id="edit-form">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" value="{{post.title}}" required>
+      </div>
+      <div class="form-group">
+        <label for="content">Content</label>
+        <textarea id="content" required>{{post.content}}</textarea>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:4px;">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="/" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const postId     = {{post.id}};
+  const postAuthor = '{{post.author}}';
+  const username   = localStorage.getItem('username');
+  const token      = localStorage.getItem('token');
+
+  if (!token) {
+    alert('You must be logged in.');
+    window.location.href = '/login';
+  } else if (username !== postAuthor) {
+    alert('You can only edit your own posts.');
+    window.location.href = '/';
+  }
+
+  document.getElementById('edit-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const msg = document.getElementById('msg');
+    try {
+      const res  = await fetch('/api/posts/' + postId, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({
+          title:   document.getElementById('title').value.trim(),
+          content: document.getElementById('content').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        msg.innerHTML = '<div class="alert alert-success">✓ Updated! Redirecting...</div>';
+        setTimeout(() => window.location.href = '/', 700);
+      } else {
+        msg.innerHTML = '<div class="alert alert-error">⚠ ' + (data.message || 'Failed.') + '</div>';
+      }
+    } catch {
+      msg.innerHTML = '<div class="alert alert-error">⚠ Network error.</div>';
+    }
+  });
+</script>
